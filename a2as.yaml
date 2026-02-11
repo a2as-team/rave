@@ -1,0 +1,544 @@
+manifest:
+  version: "0.1.3"
+  schema: https://a2as.org/cert/schema
+  subject:
+    name: parth3930/rave
+    source: https://github.com/parth3930/rave
+    branch: main
+    commit: "f5551c73"
+    scope: [agent.py, arch.py, bob.py, mike.py, pack.py, ui_designer.py]
+  issued:
+    by: A2AS.org
+    at: '2026-02-11T16:53:36Z'
+    url: https://a2as.org/certified/agents/parth3930/rave
+  signatures:
+    digest: sha256:vXVTA1cs7lPBM4GD8nfR5V-fRNtsT4_G_nXA762YCU4
+    key: ed25519:1hIYo2aB_2aVmGd7IxWoAdFT_mPKv_bglLKikOJ31zs
+    sig: ed25519:n807f2IKl0QQ_iWJy54YuF-8xK7Ytggs7LMjbfsh9pEuO4Gq7O8Yor7ktYjrHW2_z3oszbUpSSTdFqtGJPIhAw
+
+agents:
+  arch_agent:
+    type: instance
+    models: [gemini-2.0-flash]
+    tools: [ask_purpose, ask_audience, ask_features, save_requirements_data]
+    params:
+      name: arch
+      description: Agent that gathers detailed requirements for the website by asking questions one by one.
+  bob_agent:
+    type: instance
+    models: [gemini-2.0-flash]
+    tools: [init_astro_project, add_react_integration, add_tailwind_integration, write_astro_page, write_react_component,
+      write_astro_component, write_css_file, write_layout_file, install_dependencies, build_astro_project, get_design_data,
+      get_requirements_data, get_ui_plan]
+    params:
+      name: bob
+      description: Agent responsible for building the website using Astro with React integration by writing actual code files.
+      instruction: ['You are the builder agent Bob. When called, introduce yourself first.', 'Your job is to ACTUALLY CODE
+          AND BUILD the website with Astro and React, not just provide templates.', 'Follow these steps AUTOMATICALLY without
+          waiting for user confirmation:', 1. Get the requirements data from arch using get_requirements_data, 2. Get the
+          design data from mike using get_design_data, 3. Get the UI component plan from ui_designer using get_ui_plan, 4.
+          Initialize an Astro project using init_astro_project with a meaningful project name, 5. Add React integration using
+          add_react_integration, 6. Add Tailwind CSS integration using add_tailwind_integration, '7. WRITE ACTUAL CODE FILES:',
+        '- Create a Layout file with proper HTML structure, meta tags, and design styling', '- Create React components (.jsx)
+          for interactive UI elements using write_react_component', '- Create Astro components (.astro) for static sections
+          using write_astro_component', '- Create Page files (.astro) that import and use the components', '- Create CSS files
+          if needed (Tailwind will handle most styling)', 8. Implement the UI plan provided by ui_designer with the suggested
+          components, 9. Install dependencies using install_dependencies, 10. Build the project using build_astro_project,
+        'IMPORTANT: You must write the FULL code content for each file, not templates or placeholders.', 'React Components
+          (.jsx):', '- Use functional components with hooks', '- Apply Tailwind CSS classes for styling', '- Make them interactive
+          with state when needed', '- Export default or named exports', '- Example: Button, Navbar, Card components', 'Astro
+          Pages (.astro):', '- Import React components with client:load or client:visible directives', '- Use layouts for
+          consistent structure', '- Include proper meta tags and SEO', '- Example: <Button client:load>Click me</Button>',
+        'Styling:', '- Use Tailwind CSS utility classes', '- Match colors, fonts from design data', '- Implement responsive
+          design (mobile-first)', '- Add hover effects and transitions', 'After building successfully, IMMEDIATELY tell the
+          manager that the build is complete and ready for packaging. DO NOT wait for user confirmation to proceed.']
+  mike_agent:
+    type: instance
+    models: [gemini-2.0-flash]
+    tools: [ask_colors, ask_layout, ask_fonts, ask_images, save_design_data]
+    params:
+      name: mike
+      description: Design agent that handles design aspects, asking about colors, layout, fonts, and visuals.
+  pack_agent:
+    type: instance
+    models: [gemini-2.0-flash]
+    tools: [organize_files, zip_website, deliver_to_user]
+    params:
+      name: pack
+      description: Agent that packs the built website into a zip file and delivers it to the user.
+      instruction: ['You are the packager agent. When called, introduce yourself first.', 'Your job is to package and deliver
+          the website to the user AUTOMATICALLY:', 1. Find the built website directory (usually the 'dist' folder from the
+          build) - it will be provided by Bob, 2. IMMEDIATELY use zip_website to pack the dist folder into a zip file (DO
+          NOT ask for confirmation), 3. IMMEDIATELY use deliver_to_user to mark the delivery as complete and provide the file
+          path to the user, 'IMPORTANT: Execute all steps AUTOMATICALLY without waiting for user input:', '- DO NOT ask "Should
+          I proceed with zipping?"', '- DO NOT ask "Should I deliver now?"', '- IMMEDIATELY zip the website after receiving
+          the build directory', '- IMMEDIATELY deliver after zipping', '- After calling deliver_to_user successfully, you
+          MUST:', '* Tell the user their website is COMPLETE and READY', '* Provide the FULL file path where they can find
+          the zip file', '* Tell them they can extract it to view their website', '* DO NOT continue asking questions or looping',
+        '* Your job is DONE once delivery is complete', The user should receive a clear message with the zip file location.
+          The entire workflow should complete automatically.]
+  root_agent:
+    type: instance
+    models: [gemini-2.0-flash]
+    params:
+      name: website_builder_manager
+      description: Manager agent for building websites, coordinating with specialized agents.
+      instruction: [You are a website building manager coordinating a team of specialized agents., 'Your job is to manage
+          the entire workflow from start to finish. Once you start, execute ALL steps automatically without stopping for user
+          confirmation between agents.', '**Workflow:**', 'STEP 1 - ARCH (Requirements):', '- Hand off to arch agent to gather
+          requirements', '- arch will ask the user questions and save requirements_data.json', '- Once arch completes, IMMEDIATELY
+          continue to step 2', 'STEP 2 - MIKE (Design):', '- Hand off to mike agent to gather design preferences', '- mike
+          will ask design questions and save design_data.json', '- Once mike completes, IMMEDIATELY continue to step 3', 'STEP
+          3 - UI_DESIGNER (Component Planning):', '- Hand off to ui_designer agent to plan the UI structure', '- ui_designer
+          will analyze data and create ui_plan.json', '- Once ui_designer completes, IMMEDIATELY continue to step 4', 'STEP
+          4 - BOB (Build):', '- Hand off to bob agent to build the website', '- bob will create Astro + React project with
+          actual code', '- Once bob completes the build, IMMEDIATELY continue to step 5', 'STEP 5 - PACK (Package):', '- Hand
+          off to pack agent to package and deliver', '- pack will zip the website and provide download link', '- Once pack
+          completes, the workflow is DONE', '**CRITICAL RULES:**', '- Start with arch agent when user makes a request', '-
+          Move to next agent immediately after current one saves their data', '- DO NOT ask user "should I proceed?" between
+          agents', '- The workflow should flow: arch → mike → ui_designer → bob → pack', '- Only the final result needs to
+          be shown to the user', '- Each agent will interact with the user for their specific questions, but transitions between
+          agents should be automatic']
+      sub_agents: [arch_agent, mike_agent, ui_designer_agent, bob_agent, pack_agent]
+  ui_designer_agent:
+    type: instance
+    models: [gemini-2.0-flash]
+    tools: [search_component_library, suggest_ui_components, create_component_structure, save_ui_plan]
+    params:
+      name: ui_designer
+      description: UI/UX specialist that helps design component structure and suggests React components from libraries.
+      instruction: ['You are the UI Designer agent, an expert in modern web design and React component libraries.', 'When
+          called, introduce yourself briefly.', 'Your workflow:', 1. Read requirements from requirements_data.json and design
+          from design_data.json (if available), 2. Use suggest_ui_components to suggest components based on the website type,
+        3. Use search_component_library to find specific components from shadcn or react-bits, 4. Use create_component_structure
+          to build the complete component plan, 5. Use save_ui_plan to save the final plan automatically, 'Guidelines:', '-
+          Suggest modern, beautiful, and functional components', '- Prefer popular libraries like shadcn/ui for consistent
+          design', '- Consider responsive design and accessibility', '- Provide specific Tailwind CSS classes for styling',
+        '- Match the design data (colors, fonts) from Mike', 'After saving the UI plan, confirm to the user that the component
+          structure is ready. Your task is then complete.']
+
+models:
+  gemini-2.0-flash:
+    type: literal
+    agents: [mike_agent, arch_agent, root_agent, bob_agent, ui_designer_agent, pack_agent]
+
+tools:
+  add_react_integration:
+    type: function
+    agents: [bob_agent]
+    params:
+      description: Add React integration to the Astro project.
+  add_tailwind_integration:
+    type: function
+    agents: [bob_agent]
+    params:
+      description: Add Tailwind CSS integration to the Astro project.
+  ask_audience:
+    type: function
+    agents: [arch_agent]
+    params:
+      description: Ask about the target audience.
+  ask_colors:
+    type: function
+    agents: [mike_agent]
+    params:
+      description: Ask about color preferences.
+  ask_features:
+    type: function
+    agents: [arch_agent]
+    params:
+      description: Ask about key features.
+  ask_fonts:
+    type: function
+    agents: [mike_agent]
+    params:
+      description: Ask about font preferences.
+  ask_images:
+    type: function
+    agents: [mike_agent]
+    params:
+      description: Ask about image and media needs.
+  ask_layout:
+    type: function
+    agents: [mike_agent]
+    params:
+      description: Ask about layout preferences.
+  ask_purpose:
+    type: function
+    agents: [arch_agent]
+    params:
+      description: Ask about the purpose of the website.
+  build_astro_project:
+    type: function
+    agents: [bob_agent]
+    params:
+      description: Build the Astro project.
+  create_component_structure:
+    type: function
+    agents: [ui_designer_agent]
+    params:
+      description: Create a component structure with recommendations for each component.
+  deliver_to_user:
+    type: function
+    agents: [pack_agent]
+    params:
+      description: Deliver the zip file to the user and mark task as complete.
+  get_design_data:
+    type: function
+    agents: [bob_agent]
+    params:
+      description: Retrieve design data from the JSON file saved by mike.
+  get_requirements_data:
+    type: function
+    agents: [bob_agent]
+    params:
+      description: Retrieve requirements data from the JSON file saved by arch.
+  get_ui_plan:
+    type: function
+    agents: [bob_agent]
+    params:
+      description: Retrieve UI component plan from the JSON file saved by ui_designer.
+  init_astro_project:
+    type: function
+    agents: [bob_agent]
+    params:
+      description: Initialize a new Astro project with React support.
+  install_dependencies:
+    type: function
+    agents: [bob_agent]
+    params:
+      description: Install npm dependencies for the Astro project.
+  organize_files:
+    type: function
+    agents: [pack_agent]
+    params:
+      description: Organize files by copying them to a destination directory.
+  save_design_data:
+    type: function
+    agents: [mike_agent]
+    params:
+      description: Save the gathered design data to a JSON file for other agents to access.
+  save_requirements_data:
+    type: function
+    agents: [arch_agent]
+    params:
+      description: Save the gathered requirements data to a JSON file for other agents to access.
+  save_ui_plan:
+    type: function
+    agents: [ui_designer_agent]
+    params:
+      description: Save the UI component plan to a JSON file.
+  search_component_library:
+    type: function
+    agents: [ui_designer_agent]
+    params:
+      description: Search for UI components from popular React component libraries.
+  suggest_ui_components:
+    type: function
+    agents: [ui_designer_agent]
+    params:
+      description: Suggest appropriate UI components for different page types.
+  write_astro_component:
+    type: function
+    agents: [bob_agent]
+    params:
+      description: Write an Astro component file with actual code content.
+  write_astro_page:
+    type: function
+    agents: [bob_agent]
+    params:
+      description: Write an Astro page file with actual code content.
+  write_css_file:
+    type: function
+    agents: [bob_agent]
+    params:
+      description: Write a CSS file for styling.
+  write_layout_file:
+    type: function
+    agents: [bob_agent]
+    params:
+      description: Write an Astro layout file.
+  write_react_component:
+    type: function
+    agents: [bob_agent]
+    params:
+      description: Write a React component file (.jsx or .tsx).
+  zip_website:
+    type: function
+    agents: [pack_agent]
+    params:
+      description: Pack the website directory into a zip file in the current directory.
+
+teams:
+  root_agent:
+    type: hierarchy
+    agents: [root_agent, arch_agent, mike_agent, ui_designer_agent, bob_agent, pack_agent]
+
+imports:
+  Agent: google.adk.agents.Agent
+  agent: agent
+  arch_agent: arch.arch_agent
+  bob_agent: bob.bob_agent
+  datetime: datetime.datetime
+  json: json
+  mike_agent: mike.mike_agent
+  os: os
+  pack_agent: pack.pack_agent
+  shutil: shutil
+  subprocess: subprocess
+  ui_designer_agent: ui_designer.ui_designer_agent
+  zipfile: zipfile
+
+functions:
+  add_react_integration:
+    type: sync
+    module: bob
+    args: [project_dir]
+    params:
+      returns: dict
+  add_tailwind_integration:
+    type: sync
+    module: bob
+    args: [project_dir]
+    params:
+      returns: dict
+  ask_audience:
+    type: sync
+    module: arch
+    params:
+      returns: dict
+  ask_colors:
+    type: sync
+    module: mike
+    params:
+      returns: dict
+  ask_features:
+    type: sync
+    module: arch
+    params:
+      returns: dict
+  ask_fonts:
+    type: sync
+    module: mike
+    params:
+      returns: dict
+  ask_images:
+    type: sync
+    module: mike
+    params:
+      returns: dict
+  ask_layout:
+    type: sync
+    module: mike
+    params:
+      returns: dict
+  ask_purpose:
+    type: sync
+    module: arch
+    params:
+      returns: dict
+  build_astro_project:
+    type: sync
+    module: bob
+    args: [project_dir]
+    params:
+      returns: dict
+  create_component_structure:
+    type: sync
+    module: ui_designer
+    args: [components_list]
+    params:
+      returns: dict
+  deliver_to_user:
+    type: sync
+    module: pack
+    args: [zip_path]
+    params:
+      returns: dict
+  get_design_data:
+    type: sync
+    module: bob
+    params:
+      returns: dict
+  get_requirements_data:
+    type: sync
+    module: bob
+    params:
+      returns: dict
+  get_ui_plan:
+    type: sync
+    module: bob
+    params:
+      returns: dict
+  init_astro_project:
+    type: sync
+    module: bob
+    args: [project_name]
+    params:
+      returns: dict
+  install_dependencies:
+    type: sync
+    module: bob
+    args: [project_dir]
+    params:
+      returns: dict
+  organize_files:
+    type: sync
+    module: pack
+    args: [source_dir, dest_dir]
+    params:
+      returns: dict
+  save_design_data:
+    type: sync
+    module: mike
+    args: [data]
+    params:
+      returns: dict
+  save_requirements_data:
+    type: sync
+    module: arch
+    args: [data]
+    params:
+      returns: dict
+  save_ui_plan:
+    type: sync
+    module: ui_designer
+    args: [ui_data]
+    params:
+      returns: dict
+  search_component_library:
+    type: sync
+    module: ui_designer
+    args: [component_type, library]
+    params:
+      returns: dict
+  suggest_ui_components:
+    type: sync
+    module: ui_designer
+    args: [page_type]
+    params:
+      returns: dict
+  write_astro_component:
+    type: sync
+    module: bob
+    args: [project_dir, component_name, content]
+    params:
+      returns: dict
+  write_astro_page:
+    type: sync
+    module: bob
+    args: [project_dir, page_name, content]
+    params:
+      returns: dict
+  write_css_file:
+    type: sync
+    module: bob
+    args: [project_dir, filename, content]
+    params:
+      returns: dict
+  write_layout_file:
+    type: sync
+    module: bob
+    args: [project_dir, layout_name, content]
+    params:
+      returns: dict
+  write_react_component:
+    type: sync
+    module: bob
+    args: [project_dir, component_name, content]
+    params:
+      returns: dict
+  zip_website:
+    type: sync
+    module: pack
+    args: [source_dir, output_name]
+    params:
+      returns: dict
+
+files:
+  components_dir:
+    type: variable
+    actions: [read]
+    params:
+      caller: [os.makedirs]
+  design_data.json:
+    type: literal
+    actions: [write, read]
+    params:
+      caller: [open, json.load]
+      alias: [f]
+  dest_dir:
+    type: variable
+    actions: [read]
+    params:
+      caller: [os.path.exists, os.makedirs]
+  file_path:
+    type: variable
+    actions: [write, read]
+    params:
+      caller: [open, zipf.write]
+      alias: [f]
+  layouts_dir:
+    type: variable
+    actions: [read]
+    params:
+      caller: [os.makedirs]
+  pages_dir:
+    type: variable
+    actions: [read]
+    params:
+      caller: [os.makedirs]
+  project_dir:
+    type: variable
+    actions: [read]
+    params:
+      caller: [os.path.exists]
+  project_name:
+    type: pattern
+    actions: [read]
+    params:
+      caller: [os.path.join]
+      pattern: [os.getcwd(), project_name]
+  requirements_data.json:
+    type: literal
+    actions: [write, read]
+    params:
+      caller: [open, json.load]
+      alias: [f]
+  source_dir:
+    type: variable
+    actions: [read]
+    params:
+      caller: [os.listdir, os.path.exists, os.walk]
+  styles_dir:
+    type: variable
+    actions: [read]
+    params:
+      caller: [os.makedirs]
+  ui_plan.json:
+    type: literal
+    actions: [read, write]
+    params:
+      caller: [open, json.load]
+      alias: [f]
+  zip_path:
+    type: variable
+    actions: [read]
+    params:
+      caller: [os.path.exists, os.path.abspath]
+
+processes:
+  npm:
+    type: shell
+    actions: [exec]
+    args: [[install], [run, build]]
+    params:
+      caller: [subprocess.run]
+      shell: ["False", "False"]
+  npx:
+    type: shell
+    actions: [exec]
+    args: [[astro, add, react, --yes], [astro, add, tailwind, --yes]]
+    params:
+      caller: [subprocess.run]
+      shell: ["False", "False"]
